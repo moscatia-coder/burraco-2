@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Burraco Buddy</title>
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="title">
+        <img src="assets/logo.svg" alt="Burraco Buddy" class="logo">
+        <span>Burraco Buddy</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="match">Partita</button>
+        <button class="tab" data-tab="history">Storico</button>
+        <button class="tab" data-tab="stats">Statistiche</button>
+        <button class="tab" data-tab="settings">Impostazioni</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <!-- MATCH -->
+      <section id="match" class="panel active">
+        <div class="card">
+          <h2>Nuova partita</h2>
+          <div class="grid3">
+            <div>
+              <label>Modalità</label>
+              <select id="mode">
+                <option value="2p">2 giocatori (uno contro uno)</option>
+                <option value="4p" selected>4 giocatori (due coppie)</option>
+              </select>
+            </div>
+            <div>
+              <label>Punteggio target</label>
+              <input id="target" type="number" value="2000" min="1000" step="100">
+            </div>
+            <div>
+              <label>Nome partita</label>
+              <input id="matchName" placeholder="Burraco di stasera">
+            </div>
+          </div>
+
+          <div id="players4" class="grid4 mt">
+            <div>
+              <label>Team A — Giocatore 1</label>
+              <input id="A1" placeholder="Es. Angelo">
+            </div>
+            <div>
+              <label>Team A — Giocatore 2</label>
+              <input id="A2" placeholder="Es. Lena">
+            </div>
+            <div>
+              <label>Team B — Giocatore 1</label>
+              <input id="B1" placeholder="Es. Ospite 1">
+            </div>
+            <div>
+              <label>Team B — Giocatore 2</label>
+              <input id="B2" placeholder="Es. Ospite 2">
+            </div>
+          </div>
+
+          <div id="players2" class="grid2 mt hidden">
+            <div>
+              <label>Giocatore A</label>
+              <input id="A" placeholder="Es. Angelo">
+            </div>
+            <div>
+              <label>Giocatore B</label>
+              <input id="B" placeholder="Es. Ospite">
+            </div>
+          </div>
+
+          <button id="startMatch" class="primary mt">Avvia partita</button>
+        </div>
+
+        <div id="live" class="card hidden">
+          <div class="live-header">
+            <div class="teams">
+              <div class="team">
+                <h3 id="nameA">A</h3>
+                <div class="score" id="scoreA">0</div>
+              </div>
+              <div class="team">
+                <h3 id="nameB">B</h3>
+                <div class="score" id="scoreB">0</div>
+              </div>
+            </div>
+            <div class="meta">
+              <span id="roundsMeta">0 mani</span>
+              <span>Target: <strong id="targetMeta">2000</strong></span>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="card sub">
+              <h4>Segna punti — A</h4>
+              <div class="quick">
+                <button data-add="20" data-team="A">+20</button>
+                <button data-add="50" data-team="A">+50</button>
+                <button data-add="100" data-team="A">+100</button>
+              </div>
+              <div class="bonuses">
+                <button data-bonus="puro" data-team="A">Burraco puro +200</button>
+                <button data-bonus="sporco" data-team="A">Burraco sporco +100</button>
+                <button data-bonus="chiusura" data-team="A">Chiusura +100</button>
+              </div>
+              <div class="row">
+                <input type="number" id="customA" placeholder="Punti personalizzati">
+                <button data-custom="A" class="ghost">Aggiungi</button>
+              </div>
+            </div>
+
+            <div class="card sub">
+              <h4>Segna punti — B</h4>
+              <div class="quick">
+                <button data-add="20" data-team="B">+20</button>
+                <button data-add="50" data-team="B">+50</button>
+                <button data-add="100" data-team="B">+100</button>
+              </div>
+              <div class="bonuses">
+                <button data-bonus="puro" data-team="B">Burraco puro +200</button>
+                <button data-bonus="sporco" data-team="B">Burraco sporco +100</button>
+                <button data-bonus="chiusura" data-team="B">Chiusura +100</button>
+              </div>
+              <div class="row">
+                <input type="number" id="customB" placeholder="Punti personalizzati">
+                <button data-custom="B" class="ghost">Aggiungi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card sub">
+            <h4>Mani giocate</h4>
+            <ul id="roundsList" class="list"></ul>
+          </div>
+
+          <div class="actions">
+            <button id="reset" class="ghost">Reset partita</button>
+            <div>
+              <button id="undo" class="ghost">Annulla ultima mano</button>
+              <button id="finish" class="danger">Termina partita</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="history" class="panel">
+        <div class="card">
+          <h2>Storico partite</h2>
+          <ul id="historyList" class="list"></ul>
+          <div class="row mt">
+            <button id="exportData" class="ghost">Esporta JSON</button>
+            <button id="clearHistory" class="danger">Svuota storico</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section id="stats" class="panel">
+        <div class="card">
+          <h2>Statistiche</h2>
+          <ul id="statsList" class="list"></ul>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" class="panel">
+        <div class="card">
+          <h2>Impostazioni</h2>
+          <div class="grid3">
+            <div>
+              <label>Burraco puro</label>
+              <input id="s_puro" type="number" value="200">
+            </div>
+            <div>
+              <label>Burraco sporco</label>
+              <input id="s_sporco" type="number" value="100">
+            </div>
+            <div>
+              <label>Chiusura</label>
+              <input id="s_chiusura" type="number" value="100">
+            </div>
+          </div>
+          <p class="muted small mt">Nota: molte regole hanno varianti. Questi valori sono i più comuni; modificabili secondo la vostra “casa”.</p>
+          <hr>
+          <label>Tema</label>
+          <div class="row">
+            <button id="themeAuto" class="ghost">Auto</button>
+            <button id="themeLight" class="ghost">Chiaro</button>
+            <button id="themeDark" class="ghost">Scuro</button>
+          </div>
+          <hr>
+          <p class="muted small">Burraco Buddy è una PWA: puoi usarla offline e aggiungerla alla Home su iPhone.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
